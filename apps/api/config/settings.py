@@ -15,6 +15,7 @@ class DjangoSettings(BaseSettings):
 env = DjangoSettings()
 SECRET_KEY = env.django_secret_key
 DEBUG = env.django_debug
+STATIC_URL = "static/"
 ALLOWED_HOSTS: list[str] = []
 ROOT_URLCONF = "config.urls"
 INSTALLED_APPS = [
