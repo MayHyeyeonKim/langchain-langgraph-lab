@@ -35,3 +35,14 @@ def test_api_accepts_text(mock_workflow) -> None:
     assert response.status_code == 200
     assert response.json()["completed"] is True
     mock_workflow.assert_called_once_with(max_retries=0)
+
+
+@patch("reviews.views.ReviewWorkflow")
+def test_api_reports_validation_failure_without_success_result(mock_workflow):
+    from document_reviewer.validation import OutputValidationError
+
+    mock_workflow.return_value.run.side_effect = OutputValidationError("Invalid analysis evidence")
+    response = Client().post("/api/reviews/", {"text": "Document"})
+    assert response.status_code == 503
+    assert "Invalid analysis evidence" in response.json()["detail"]
+    assert "completed" not in response.json()

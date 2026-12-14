@@ -24,7 +24,9 @@ class ReviewState(TypedDict, total=False):
 class ReviewWorkflow:
     """A testable workflow; pass fake agents in tests and Ollama agents in production."""
 
-    def __init__(self, agents: DocumentAgents | None = None, max_retries: int | None = None) -> None: # TypeScript의 constructor()와 같은 역할
+    def __init__(
+        self, agents: DocumentAgents | None = None, max_retries: int | None = None
+    ) -> None:  # TypeScript의 constructor()와 같은 역할
         self.agents = agents or OllamaDocumentAgents()
         self.max_retries = max_retries if max_retries is not None else settings.max_retries
         self.graph = self._build()
@@ -67,7 +69,10 @@ class ReviewWorkflow:
 
     def _review(self, state: ReviewState) -> ReviewState:
         result = self.agents.review(
-            state["original_document"], state["revised_document"], state.get("reference_context", "")
+            state["original_document"],
+            state["revised_document"],
+            state.get("reference_context", ""),
+            analysis=state["analysis"],
         )
         return {"review": result, "completed": result.approved}
 

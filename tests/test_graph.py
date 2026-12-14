@@ -11,7 +11,14 @@ class FakeAgents:
     def analyze(self, document: str, context: str = "") -> AnalysisReport:
         return AnalysisReport(
             summary="One missing instruction.",
-            issues=[Issue(title="Missing setup", severity=Severity.MEDIUM, evidence="Run", recommendation="Add command")],
+            issues=[
+                Issue(
+                    title="Missing setup",
+                    severity=Severity.MEDIUM,
+                    evidence="Run",
+                    recommendation="Add command",
+                )
+            ],
         )
 
     def rewrite(
@@ -25,7 +32,7 @@ class FakeAgents:
         self.write_contexts.append(context)
         return f"{document}\n\nRevision {self.writes}"
 
-    def review(self, original: str, revised: str, context: str = "") -> ReviewResult:
+    def review(self, original: str, revised: str, context: str = "", analysis=None) -> ReviewResult:
         approved = next(self.approvals)
         return ReviewResult(approved=approved, summary="ok" if approved else "Needs work")
 
@@ -48,6 +55,8 @@ def test_workflow_stops_after_retry_limit() -> None:
 def test_workflow_passes_reference_context_to_writer() -> None:
     agents = FakeAgents([True])
 
-    ReviewWorkflow(agents=agents, max_retries=1).run("Document", reference_context="Reference facts")
+    ReviewWorkflow(agents=agents, max_retries=1).run(
+        "Document", reference_context="Reference facts"
+    )
 
     assert agents.write_contexts == ["Reference facts"]

@@ -59,3 +59,22 @@ curl -F "file=@your-incomplete-readme.pdf" \
 
 Start in `src/document_reviewer/agents.py`, then follow the state through
 `src/document_reviewer/graph.py`. RAG and LoRA instructions live in `docs/` and `training/`.
+
+## Output validation and local training
+
+The Analyzer checks that every issue quotes the original document, rather than
+its references. Invalid structured output or quotations trigger one correction
+attempt; a second failure is returned as an API error instead of a successful
+review. Generation cutoffs are also rejected. Reviewer checks include duplicate
+document content, unsupported inline code, and missing explicit setup commands
+from a single unambiguous required reference instruction (`pip install -r ...`, `uv sync`, `npm ci`, `go mod download`).
+These literal checks complement the LLM reviewer; they do not prove factual
+correctness for arbitrary prose. Reviewer also receives the analysis to check
+whether the identified gaps have been resolved.
+
+Role-specific generation limits are configurable with `ANALYZE_MAX_TOKENS`,
+`WRITE_MAX_TOKENS`, and `REVIEW_MAX_TOKENS` (defaults: 768, 1536, 768).
+
+Synthetic LoRA training and evaluation are documented in
+[training/README.md](training/README.md). They use a separate Qwen2.5 0.5B model;
+the application's Ollama model is unchanged.
